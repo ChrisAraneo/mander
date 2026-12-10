@@ -21,6 +21,13 @@ export const createEnemyFigureStep = (
     .with('HORNED', () =>
       createEnemyCreatureStep(enemy, palette, isDying, time),
     )
+    .with('FAST', () => createEnemyCreatureStep(enemy, palette, isDying, time))
+    .with('SHOOTER', () =>
+      createEnemyCreatureStep(enemy, palette, isDying, time),
+    )
+    .with('FREEZING', () =>
+      createEnemyCreatureStep(enemy, palette, isDying, time),
+    )
     .with('FLYING', () =>
       createEnemyCreatureStep(enemy, palette, isDying, time),
     )

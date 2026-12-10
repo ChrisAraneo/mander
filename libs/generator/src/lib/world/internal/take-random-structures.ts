@@ -1,22 +1,33 @@
-import type { createRandom } from '@mander/engine';
-import { chain } from '@mander/model';
+import type { Random } from '@mander/common';
 import type { Sector } from '@mander/structures';
 import { ceil, flatMap, range, size, sortBy, take } from 'lodash-es';
 import type { LevelCategory } from '../types/level-category';
 import { getStructures } from './get-structures';
 
+const sortRandomly = (
+  structures: readonly Sector[],
+  random: Random,
+): Sector[] => sortBy(structures, () => random());
+
+const computeRoundsNeeded = (
+  count: number,
+  structures: readonly Sector[],
+): number => ceil(count / size(structures));
+
+const takeRandomRounds = (
+  count: number,
+  structures: readonly Sector[],
+  random: Random,
+): Sector[] =>
+  take(
+    flatMap(range(computeRoundsNeeded(count, structures)), () =>
+      sortRandomly(structures, random),
+    ),
+    count,
+  );
+
 export const takeRandomStructures = (
   count: number,
   levelCategory: LevelCategory,
-  random: ReturnType<typeof createRandom>,
-): Sector[] =>
-  chain(getStructures(levelCategory))
-    .thru((structures) =>
-      take(
-        flatMap(range(ceil(count / size(structures))), () =>
-          sortBy(structures, () => random.rollFloat()),
-        ),
-        count,
-      ),
-    )
-    .value();
+  random: Random,
+): Sector[] => takeRandomRounds(count, getStructures(levelCategory), random);

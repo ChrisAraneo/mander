@@ -1,5 +1,6 @@
-import { createRandom } from '@mander/engine';
+import { createRandom } from '@mander/common';
 import {
+  type Season,
   TILE_AIR,
   TILE_CANNON,
   TILE_DIRT,
@@ -10,10 +11,15 @@ import type { Sector } from '@mander/structures';
 import { flatten, includes } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
-import { FIRST_CANNON_LEVEL, FIRST_FIREBALL_LEVEL } from '../../consts';
 import { removeLevelWeapons } from './remove-level-weapons';
 
+const FIRST_LIT_LEVEL = 5;
+
+const FIRST_ARMED_LEVEL = 6;
+
 const RANDOM = createRandom('SEED');
+
+const SPRING: Season = 'SPRING';
 
 const STRUCTURES: Sector[] = [];
 
@@ -27,7 +33,9 @@ const createLevel = (): Tile[][] => [
 const removeOn = (levelNumber: number) =>
   removeLevelWeapons({
     levelNumber,
+    levelVariant: 'NORMAL',
     levelType: 'HORIZONTAL',
+    season: SPRING,
     structures: STRUCTURES,
     tiles: createLevel(),
     backTiles: BACK_LEVEL,
@@ -43,21 +51,23 @@ describe('removeLevelWeapons', () => {
   });
 
   it('should leave the fireballs burning and put the cannons out when the level lights fireballs only', () => {
-    const tiles = flatten(removeOn(FIRST_FIREBALL_LEVEL).tiles);
+    const tiles = flatten(removeOn(FIRST_LIT_LEVEL).tiles);
 
     expect(includes(tiles, TILE_CANNON)).toBe(false);
     expect(includes(tiles, TILE_FIREBALL)).toBe(true);
   });
 
   it('should leave both weapons standing when the level arms them', () => {
-    expect(removeOn(FIRST_CANNON_LEVEL).tiles).toEqual(createLevel());
+    expect(removeOn(FIRST_ARMED_LEVEL).tiles).toEqual(createLevel());
   });
 
   it('should give back an empty grid when the grid is empty', () => {
     expect(
       removeLevelWeapons({
         levelNumber: 1,
+        levelVariant: 'NORMAL',
         levelType: 'HORIZONTAL',
+        season: SPRING,
         structures: STRUCTURES,
         tiles: [],
         backTiles: [],
@@ -76,6 +86,14 @@ describe('removeLevelWeapons', () => {
 
   it('should pass the level type on when it clears the weapons', () => {
     expect(removeOn(1).levelType).toBe('HORIZONTAL');
+  });
+
+  it('should pass the level variant on when it clears the weapons', () => {
+    expect(removeOn(1).levelVariant).toBe('NORMAL');
+  });
+
+  it('should pass the season on when it clears the weapons', () => {
+    expect(removeOn(1).season).toBe(SPRING);
   });
 
   it('should pass the structures on when it clears the weapons', () => {

@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import {
-  countStartingFireballs,
-  type GameState,
-  hasMoonMagnet,
-  isWarded,
-} from '@mander/engine';
-import { chain } from '@mander/model';
-import { range } from 'lodash-es';
+import type { GameState } from '@mander/engine';
+import { map, range } from 'lodash-es';
 import { match } from 'ts-pattern';
 import { computed } from 'vue';
 import { isDebug } from '../game/debug';
-import { formatClock } from '../game/format';
+import { formatClock, formatScore } from '../game/format';
 
 const props = defineProps<{
   state: GameState;
@@ -20,49 +14,18 @@ const props = defineProps<{
 }>();
 defineEmits<{ exit: [] }>();
 
+const createHeartPips = (current: number): boolean[] =>
+  map(range(Math.max(current, 1)), (index) => index < current);
+
 const time = computed(() => formatClock(props.state.time));
 
 const hearts = computed(() =>
-  chain(Math.max(0, props.state.player.hearts.value))
-    .thru((current) =>
-      range(Math.max(current, 1)).map((index) => index < current),
-    )
-    .value(),
+  createHeartPips(Math.max(0, props.state.player.hearts.value)),
 );
 
 const stars = computed(() => props.state.stars);
 
 const ammo = computed(() => props.state.ammo);
-
-const hasBoots = computed(() => isWarded(props.state.inventory, 'FLOOR_SPIKE'));
-
-const hasHelmet = computed(() =>
-  isWarded(props.state.inventory, 'CEILING_SPIKE'),
-);
-
-const hasMoons = computed(() => hasMoonMagnet(props.state.inventory));
-
-const moons = computed(() => countStartingFireballs(props.state.inventory));
-
-const areMoonsOn = computed(() => props.state.isMoonMagnetOn);
-
-const moonsLabel = computed(() =>
-  match(areMoonsOn.value)
-    .with(true, () => `\u{1F319} ${moons.value} Moons`)
-    .otherwise(() => '\u{1F319} Moons off'),
-);
-
-const moonsTitle = computed(() =>
-  match(areMoonsOn.value)
-    .with(
-      true,
-      () =>
-        'Moon Magnet — moons circle you and burn the enemies they sweep through (M to call them off)',
-    )
-    .otherwise(
-      () => 'Moon Magnet — the moons are called off (M to bring them back)',
-    ),
-);
 
 const shieldSeconds = computed(() => props.state.player.timers.invincibility);
 
@@ -72,9 +35,9 @@ const keyLabel = computed(() =>
     .otherwise(() => '🔒 No key'),
 );
 
-const score = computed(() => props.state.score.toLocaleString('en-US'));
+const score = computed(() => formatScore(props.state.score));
 
-const isDebugShown = isDebug();
+const isDebugShown = isDebug(window.location.search);
 </script>
 
 <template>
@@ -109,25 +72,6 @@ const isDebugShown = isDebug();
         class="chip ammo"
         title="Press X or / to fire a bullet at the enemies"
         >● {{ ammo }} · X</span
-      >
-      <span
-        v-if="hasBoots"
-        class="chip gear"
-        title="Boots of Clouds — floor spikes cannot bite"
-        >☁ Boots</span
-      >
-      <span
-        v-if="hasHelmet"
-        class="chip gear"
-        title="Titanium Helmet — ceiling spikes cannot bite"
-        >⛑ Helmet</span
-      >
-      <span
-        v-if="hasMoons"
-        class="chip gear"
-        :class="{ muted: !areMoonsOn }"
-        :title="moonsTitle"
-        >{{ moonsLabel }}</span
       >
       <span
         v-if="shieldSeconds > 0"
@@ -223,16 +167,6 @@ const isDebugShown = isDebug();
 .ammo {
   color: #7be8ff;
   border-color: #2e5f88;
-}
-
-.gear {
-  color: #c9a2ff;
-  border-color: #6a4a9e;
-}
-
-.gear.muted {
-  color: #7c6a95;
-  border-color: #453763;
 }
 
 .shield {

@@ -1,17 +1,20 @@
-import { type Tile, chain } from '@mander/model';
+import type { Tile } from '@mander/model';
 import { patchTiles } from '../../structures/patch-tiles';
 import type { TilePatch } from '../../types/tile-patch';
 import { createPaintPatches } from './create-paint-patches';
 import { createUnderpinPatches } from './create-underpin-patches';
 import type { LayerPlacement } from './types/layer-placement';
 
+const addUnderpinPatches = (
+  tiles: Tile[][],
+  layers: LayerPlacement[],
+  paint: TilePatch[],
+): TilePatch[] => [
+  ...paint,
+  ...createUnderpinPatches(patchTiles(tiles, paint), layers),
+];
+
 export const createJoinedPatches = (
   tiles: Tile[][],
   layers: LayerPlacement[],
-): TilePatch[] =>
-  chain(createPaintPatches(layers))
-    .thru((paint) => [
-      ...paint,
-      ...createUnderpinPatches(patchTiles(tiles, paint), layers),
-    ])
-    .value();
+): TilePatch[] => addUnderpinPatches(tiles, layers, createPaintPatches(layers));

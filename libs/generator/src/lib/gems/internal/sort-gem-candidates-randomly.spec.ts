@@ -1,4 +1,4 @@
-import { createRandom } from '@mander/engine';
+import { createRandom } from '@mander/common';
 import { TILE_AIR, TILE_DIRT, type Tile } from '@mander/model';
 import { chunk, map, range, sortBy, times } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
@@ -13,9 +13,11 @@ const LEVEL: Tile[][] = [
   times(WIDTH, () => TILE_DIRT),
 ];
 
+const SLOT_WIDTH = 4;
+
 const SLOTS = chunk(
   map(range(WIDTH), (column) => ({ row: 1, column })),
-  4,
+  SLOT_WIDTH,
 );
 
 const RANDOM = createRandom('SEED');

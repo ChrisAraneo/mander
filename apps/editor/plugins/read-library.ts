@@ -1,27 +1,10 @@
-import { readFile } from 'node:fs/promises';
-
 import { flatten, map } from 'lodash-es';
+import { POOLS } from './consts.ts';
+import { readPoolEntries } from './internal/read-pool-entries.ts';
+import type { LibraryEntry } from './types/library-entry.ts';
+import type { StructurePaths } from './types/structure-paths.ts';
 
-import { POOLS, type Pool } from './pool.ts';
-import { readStructures } from './read-structures.ts';
-import type { StructurePaths } from './resolve-structure-paths.ts';
-
-export interface LibraryEntry {
-  name: string;
-  pool: Pool;
-  text: string;
-}
-
-const readEntries = async (
-  paths: StructurePaths,
-  pool: Pool,
-): Promise<LibraryEntry[]> =>
-  map(
-    readStructures(await readFile(paths.structures[pool], 'utf8')),
-    ({ name, text }): LibraryEntry => ({ name, pool, text }),
+export const readLibrary = (paths: StructurePaths): Promise<LibraryEntry[]> =>
+  Promise.all(map(POOLS, (pool) => readPoolEntries(paths, pool))).then(
+    (entries) => flatten(entries),
   );
-
-export const readLibrary = async (
-  paths: StructurePaths,
-): Promise<LibraryEntry[]> =>
-  flatten(await Promise.all(map(POOLS, (pool) => readEntries(paths, pool))));

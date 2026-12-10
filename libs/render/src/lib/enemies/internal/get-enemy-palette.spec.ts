@@ -25,6 +25,39 @@ describe('getEnemyPalette', () => {
     });
   });
 
+  it('should give the yellow palette when the enemy is fast', () => {
+    const result = getEnemyPalette('FAST');
+
+    expect(result).toEqual({
+      feet: '#A8861E',
+      body: '#E0BC2C',
+      belly: '#FFE06F',
+      brow: '#4A3A0C',
+    });
+  });
+
+  it('should give the gray palette when the enemy shoots', () => {
+    const result = getEnemyPalette('SHOOTER');
+
+    expect(result).toEqual({
+      feet: '#4A4A4A',
+      body: '#8A8A8A',
+      belly: '#B8B8B8',
+      brow: '#232323',
+    });
+  });
+
+  it('should give the white palette when the enemy freezes', () => {
+    const result = getEnemyPalette('FREEZING');
+
+    expect(result).toEqual({
+      feet: '#C9DCE8',
+      body: '#FFFFFF',
+      belly: '#EAF6FF',
+      brow: '#7C9CB2',
+    });
+  });
+
   it('should give the blue palette when the enemy flies', () => {
     const result = getEnemyPalette('FLYING');
 

@@ -1,16 +1,32 @@
 import { HORNED_ENEMY_CHANCE } from '@mander/engine';
-import { match, P } from 'ts-pattern';
-import {
-  FIRST_HORNED_ENEMY_LEVEL,
-  FIRST_MIXED_ENEMY_LEVEL,
-  NO_HORNED_ENEMIES,
+import type { Season } from '@mander/model';
+
+const NO_HORNED_ENEMIES = 0;
+
+const ONLY_HORNED_ENEMIES = 1;
+
+const SUMMER_HORNED_ENEMY_CHANCES: readonly number[] = Object.freeze([
+  0,
+  0,
+  HORNED_ENEMY_CHANCE,
+  HORNED_ENEMY_CHANCE,
+  HORNED_ENEMY_CHANCE,
   ONLY_HORNED_ENEMIES,
-} from '../../consts';
+  ONLY_HORNED_ENEMIES,
+  ONLY_HORNED_ENEMIES,
+]);
 
-const { number } = P;
+const WITHOUT_HORNED_ENEMIES: readonly number[] = Object.freeze([]);
 
-export const getHornedEnemyChance = (levelNumber: number): number =>
-  match(levelNumber)
-    .with(number.gte(FIRST_HORNED_ENEMY_LEVEL), () => ONLY_HORNED_ENEMIES)
-    .with(number.gte(FIRST_MIXED_ENEMY_LEVEL), () => HORNED_ENEMY_CHANCE)
-    .otherwise(() => NO_HORNED_ENEMIES);
+const HORNED_ENEMY_CHANCES: Readonly<Record<Season, readonly number[]>> =
+  Object.freeze({
+    SPRING: WITHOUT_HORNED_ENEMIES,
+    SUMMER: SUMMER_HORNED_ENEMY_CHANCES,
+    AUTUMN: WITHOUT_HORNED_ENEMIES,
+    WINTER: WITHOUT_HORNED_ENEMIES,
+  });
+
+export const getHornedEnemyChance = (
+  levelNumber: number,
+  season: Season,
+): number => HORNED_ENEMY_CHANCES[season][levelNumber - 1] ?? NO_HORNED_ENEMIES;

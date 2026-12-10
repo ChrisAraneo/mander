@@ -1,5 +1,6 @@
-import { type Point, chain } from '@mander/model';
+import { type Point } from '@mander/model';
 import { match } from 'ts-pattern';
+import { computeStarReachPoint } from './compute-star-reach-point';
 import { ARMS } from './consts';
 
 const WAIST = 0.44;
@@ -12,14 +13,11 @@ export const computeStarArmPoint = (
   radius: number,
   index: number,
 ): Point =>
-  chain({
-    angle: FIRST_ARM + (index * Math.PI) / ARMS,
-    reach: match(index % 2)
+  computeStarReachPoint(
+    centerX,
+    centerY,
+    FIRST_ARM + (index * Math.PI) / ARMS,
+    match(index % 2)
       .with(0, () => radius)
       .otherwise(() => radius * WAIST),
-  })
-    .thru(({ angle, reach }): Point => ({
-      x: centerX + Math.cos(angle) * reach,
-      y: centerY + Math.sin(angle) * reach,
-    }))
-    .value();
+  );

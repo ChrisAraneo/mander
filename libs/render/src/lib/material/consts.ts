@@ -57,3 +57,51 @@ export const FIREBALL_STYLE: Readonly<MaterialStyle> = Object.freeze({
 export const CAP_LIGHTNESS_GAIN = 7;
 
 export const BACK_SHADE = 'RGBA(15, 13, 22, 0.46)';
+
+export const ICE_JOINT = 'RGBA(74, 132, 170, 0.42)';
+
+export const ICE_HIGHLIGHT = 'RGBA(255, 255, 255, 0.34)';
+
+export const ICE_GLINT = 'RGBA(255, 255, 255, 0.72)';
+
+export const ICE_COLOUR = 'HSL(196, 64%, 77%)';
+
+export const ICE_STYLE: Readonly<MaterialStyle> = Object.freeze({
+  base: '#9FD8EC',
+  cap: '#BCE6F5',
+  capHighlight: '#DCF4FB',
+  joint: ICE_JOINT,
+  highlight: ICE_HIGHLIGHT,
+});
+
+export const ICEBALL_COLOUR = 'HSL(201, 32%, 21%)';
+
+export const ICEBALL_STYLE: Readonly<MaterialStyle> = Object.freeze({
+  base: '#23323B',
+  cap: '#2E4250',
+  capHighlight: '#3A5665',
+  joint: 'RGBA(0, 0, 0, 0.45)',
+  highlight: ICE_HIGHLIGHT,
+});
+
+export const SAND_JOINT = 'RGBA(138, 98, 42, 0.42)';
+
+export const SAND_COLOUR = 'HSL(43, 66%, 67%)';
+
+export const SAND_STYLE: Readonly<MaterialStyle> = Object.freeze({
+  base: '#E2C373',
+  cap: '#E8D091',
+  capHighlight: '#EFDCAF',
+  joint: SAND_JOINT,
+  highlight: HIGHLIGHT,
+});
+
+export const PINKBALL_COLOUR = 'HSL(323, 24%, 22%)';
+
+export const PINKBALL_STYLE: Readonly<MaterialStyle> = Object.freeze({
+  base: '#3B2331',
+  cap: '#4C2E40',
+  capHighlight: '#5F3B50',
+  joint: 'RGBA(0, 0, 0, 0.45)',
+  highlight: HIGHLIGHT,
+});

@@ -1,22 +1,17 @@
-import type { createRandom } from '@mander/engine';
-import type { Item, ItemRarity } from '@mander/model';
-import { filter, isEmpty, reduce } from 'lodash-es';
-import { CHEST_ITEM_TYPES, EVERYDAY_POOL_BY_TYPE } from '../../consts';
-import type { ChestItemType } from '../../types/chest-item-type';
-import { takeRandomCard } from './take-random-card';
+import type { Item } from '@mander/model';
+import { reduce } from 'lodash-es';
+import { CHEST_ITEM_TYPES } from '../../consts';
+import { takeRandomItem } from './take-random-item';
 import type { ChestPicking } from './types/chest-picking';
+import type { ChestRarities } from './types/chest-rarities';
 
-const EVERYDAY_TYPES: readonly ChestItemType[] = Object.freeze(
-  filter(CHEST_ITEM_TYPES, (type) => !isEmpty(EVERYDAY_POOL_BY_TYPE[type])),
-);
-
-export const takeRandomEverydayItems = (
-  rarities: ItemRarity[],
-  random: ReturnType<typeof createRandom>,
-): Item[] =>
+export const takeRandomEverydayItems = ({
+  rarities,
+  random,
+}: ChestRarities): Item[] =>
   reduce(
     rarities,
     (picking: ChestPicking, rarity): ChestPicking =>
-      takeRandomCard(picking, rarity, random),
-    { picked: [], typesLeft: [...EVERYDAY_TYPES] },
+      takeRandomItem(picking, rarity, random),
+    { picked: [], typesLeft: [...CHEST_ITEM_TYPES] },
   ).picked;

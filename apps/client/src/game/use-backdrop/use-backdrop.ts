@@ -1,151 +1,30 @@
-import {
-  type Action,
-  createInitialState,
-  type GameState,
-  reduce,
-} from '@mander/engine';
-import { generate } from '@mander/generator';
-import { type Level, chain } from '@mander/model';
-import {
-  getMidLevelFocus,
-  interpolateState,
-  renderGame,
-  syncViewport,
-} from '@mander/render';
-import { assign, clamp, noop, tap } from 'lodash-es';
-import { scan, type Subscription } from 'rxjs';
-import { match, P } from 'ts-pattern';
+import { createWorld } from '@mander/generator';
+import { tap } from 'lodash-es';
+import { pipe } from 'remeda';
+import { animationFrames } from 'rxjs';
 import { onMounted, onUnmounted, type Ref } from 'vue';
-
-import {
-  type CanvasCell,
-  closeCanvas,
-  createCanvasCell,
-  drawWithCanvas,
-  openCanvas,
-} from '../canvas';
-import { createFixedPulses, createPulseTicks } from '../tick';
-import { BACKDROP_LEVEL } from './consts';
-
-const { nonNullable } = P;
-
-interface BackdropFrame {
-  previous: GameState;
-  current: GameState;
-}
-
-interface BackdropCell extends CanvasCell {
-  subscription: Subscription | null;
-  frame: BackdropFrame;
-}
-
-const getLevelIndex = (levels: Level[]): number =>
-  clamp(BACKDROP_LEVEL - 1, 0, levels.length - 1);
-
-const createStartFrame = (state: GameState): BackdropFrame => ({
-  previous: state,
-  current: state,
-});
-
-const filterPlaying = (idle: GameState, next: GameState): GameState =>
-  match(next.status)
-    .with('PLAYING', () => next)
-    .otherwise(() => idle);
-
-const advance =
-  (idle: GameState) =>
-  (frame: BackdropFrame, action: Action): BackdropFrame =>
-    chain(filterPlaying(idle, reduce(frame.current, action)))
-      .thru((current): BackdropFrame => ({ previous: frame.current, current }))
-      .value();
-
-const startOnMount = (
-  cell: BackdropCell,
-  canvas: Ref<HTMLCanvasElement | null>,
-  idle: GameState,
-  render: (next: GameState) => void,
-): void =>
-  match(openCanvas(cell, canvas))
-    .with(
-      nonNullable,
-      () =>
-        void chain(createFixedPulses())
-          .thru((pulses$) =>
-            assign(cell, {
-              subscription: createPulseTicks(pulses$)
-                .pipe(scan(advance(idle), createStartFrame(idle)))
-                .subscribe((frame) => void assign(cell, { frame }))
-                .add(
-                  pulses$.subscribe((pulse) =>
-                    render(
-                      interpolateState(
-                        cell.frame.previous,
-                        cell.frame.current,
-                        pulse.alpha,
-                      ),
-                    ),
-                  ),
-                ),
-            }),
-          )
-          .value(),
-    )
-    .otherwise(noop);
+import { logWorldMeta } from '../debug';
+import { closeBackdrop } from './internal/close-backdrop';
+import { createBackdrop } from './internal/create-backdrop';
+import { startBackdrop } from './internal/start-backdrop';
+import type { Backdrop } from './types/backdrop';
 
 export const useBackdrop = (
   day: string,
   canvas: Ref<HTMLCanvasElement | null>,
-): void =>
-  chain(generate(new Date(day)))
-    .thru(({ levels, palette }) => ({
-      palette,
-      level: levels[getLevelIndex(levels)],
-      levelIndex: getLevelIndex(levels),
-    }))
-    .thru((world) => ({
-      ...world,
-      idle: createInitialState(world.level, world.levelIndex, []),
-      focus: getMidLevelFocus(world.level),
-    }))
-    .thru((world) => ({
-      ...world,
-      cell: {
-        ...createCanvasCell(),
-        subscription: null,
-        frame: createStartFrame(world.idle),
-      } as BackdropCell,
-    }))
-    .thru((setup) => ({
-      ...setup,
-      renderState: (next: GameState): void =>
-        drawWithCanvas(setup.cell, canvas, (context, element) =>
-          renderGame(
-            context,
-            next,
-            setup.palette,
-            syncViewport(element),
-            setup.focus,
-          ),
-        ),
-    }))
-    .thru((setup) =>
-      tap(setup, () =>
-        onMounted(() =>
-          startOnMount(setup.cell, canvas, setup.idle, setup.renderState),
-        ),
+): Backdrop =>
+  pipe(
+    new Date(day),
+    createWorld,
+    (world) =>
+      tap(world, () =>
+        logWorldMeta(world, window.location.search, console.log),
       ),
-    )
-    .thru((setup) =>
-      tap(setup, () =>
-        onUnmounted(() =>
-          chain(setup.cell)
-            .thru((cell) =>
-              tap(cell, () => cell.subscription?.unsubscribe()),
-            )
-            .thru((cell) => closeCanvas(cell))
-            .value(),
-        ),
+    (world) => createBackdrop(world, canvas),
+    (backdrop) =>
+      tap(backdrop, () =>
+        onMounted(() => startBackdrop(backdrop, animationFrames())),
       ),
-    )
-    .thru(noop)
-    .value();
+    (backdrop) =>
+      tap(backdrop, () => onUnmounted(() => closeBackdrop(backdrop))),
+  );

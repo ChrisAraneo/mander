@@ -1,17 +1,10 @@
 import { map } from 'lodash-es';
-
-import type { Level } from '../level/level';
-import type { World } from './world';
-import type { WorldLevelMeta, WorldMeta } from './world-meta';
-
-const EMPTY_STRUCTURES: string[] = [];
-
-const getLevelMeta = (level: Level, index: number): WorldLevelMeta => ({
-  level: index + 1,
-  structures: level.meta?.structures ?? EMPTY_STRUCTURES,
-});
+import { toWorldLevelMeta } from './internal/to-world-level-meta';
+import type { World } from './types/world';
+import type { WorldMeta } from './types/world-meta';
 
 export const getWorldMeta = (world: World): WorldMeta => ({
   name: world.name,
-  levels: map(world.levels, getLevelMeta),
+  season: world.season,
+  levels: map(world.levels, toWorldLevelMeta),
 });

@@ -1,6 +1,5 @@
 import {
   BLUE_GEM,
-  BOOTS_OF_CLOUDS,
   BULLET,
   DOUBLE_HEART,
   DOUBLE_STAR,
@@ -9,21 +8,18 @@ import {
   HEART,
   type Item,
   type ItemRarity,
-  MOON_MAGNET,
   PINK_GEM,
   PURPLE_GEM,
   RED_GEM,
   STAR,
   THREE_BULLETS,
-  TITANIUM_HELMET,
   TRIPLE_HEART,
   TRIPLE_STAR,
   TWO_BULLETS,
-  VAMPIRE_SLAYER_BULLET_RAIN,
   YELLOW_GEM,
 } from '@mander/model';
 import { STRUCTURE_WIDTH } from '@mander/structures';
-import { filter, flatMap, mapValues, reject } from 'lodash-es';
+import { flatMap } from 'lodash-es';
 import type { ChestItemType } from './types/chest-item-type';
 
 export const LEVELS_PER_DAY = 8;
@@ -32,23 +28,7 @@ export const FIRST_HARD_LEVEL = 7;
 
 export const STRUCTURES_PER_LEVEL = 7;
 
-export const FIRST_MIXED_ENEMY_LEVEL = 3;
-
-export const FIRST_HORNED_ENEMY_LEVEL = 6;
-
-export const NO_HORNED_ENEMIES = 0;
-
-export const ONLY_HORNED_ENEMIES = 1;
-
-export const MIRRORED_LEVELS: readonly number[] = Object.freeze([3, 6]);
-
-export const VERTICAL_LEVELS: readonly number[] = Object.freeze([2, 5]);
-
-export const FIRST_CANNON_LEVEL = 5;
-
-export const FIRST_FIREBALL_LEVEL = 4;
-
-export const LAST_FIREBALL_LEVEL = 8;
+export const STRUCTURE_WORLD_REPEATS = 3;
 
 export const KEY_HEIGHT = 1;
 
@@ -83,22 +63,14 @@ export const CHEST_ITEM_TYPES: readonly ChestItemType[] = Object.freeze([
   'BULLET',
   'HEART',
   'STAR',
-  'GEAR',
 ]);
 
 export const CHEST_POOL_BY_TYPE: Readonly<Record<ChestItemType, Item[]>> =
   Object.freeze({
     GEM: [RED_GEM, GREEN_GEM, YELLOW_GEM, BLUE_GEM, PURPLE_GEM, PINK_GEM],
-    BULLET: [
-      BULLET,
-      TWO_BULLETS,
-      THREE_BULLETS,
-      FOUR_BULLETS,
-      VAMPIRE_SLAYER_BULLET_RAIN,
-    ],
+    BULLET: [BULLET, TWO_BULLETS, THREE_BULLETS, FOUR_BULLETS],
     HEART: [HEART, DOUBLE_HEART, TRIPLE_HEART],
     STAR: [STAR, DOUBLE_STAR, TRIPLE_STAR],
-    GEAR: [BOOTS_OF_CLOUDS, TITANIUM_HELMET, MOON_MAGNET],
   });
 
 export const CHEST_ITEM_POOL: readonly Item[] = Object.freeze(
@@ -108,15 +80,5 @@ export const CHEST_ITEM_POOL: readonly Item[] = Object.freeze(
 export const RARITY_CHANCE: Readonly<Record<ItemRarity, number>> =
   Object.freeze({
     COMMON: 0.79,
-    RARE: 0.19,
-    EPIC: 0.02,
+    RARE: 0.21,
   });
-
-export const EPIC_POOL: readonly Item[] = Object.freeze(
-  filter(CHEST_ITEM_POOL, { rarity: 'EPIC' }),
-);
-
-export const EVERYDAY_POOL_BY_TYPE: Readonly<Record<ChestItemType, Item[]>> =
-  Object.freeze(
-    mapValues(CHEST_POOL_BY_TYPE, (items) => reject(items, { rarity: 'EPIC' })),
-  );

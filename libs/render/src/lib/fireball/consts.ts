@@ -4,12 +4,16 @@ export const EMBER_FIREBALL: Readonly<FireballColors> = Object.freeze({
   core: '#FFF3C4',
   flame: '#FFB03A',
   edge: '#D8341C',
-  tail: 'RGBA(255, 138, 42, 0.5)',
 });
 
-export const WHITE_FIREBALL: Readonly<FireballColors> = Object.freeze({
-  core: '#FFFFFF',
-  flame: '#F2F6FF',
-  edge: '#B9C6E8',
-  tail: 'RGBA(230, 238, 255, 0.5)',
+export const FROST_FIREBALL: Readonly<FireballColors> = Object.freeze({
+  core: '#EDFEFF',
+  flame: '#4FE3F2',
+  edge: '#1D7FC4',
+});
+
+export const BLOSSOM_FIREBALL: Readonly<FireballColors> = Object.freeze({
+  core: '#FFF0F8',
+  flame: '#FF72C4',
+  edge: '#C2256E',
 });

@@ -1,6 +1,8 @@
 {
-  "name": "client",
+  "name": "@mander/client",
   "private": true,
+  "license": "MIT",
+  "author": "Krzysztof Pająk (Chris Araneo) <chris.araneo@gmail.com>",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +12,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@mander/common": "*",
     "@mander/engine": "*",
     "@mander/generator": "*",
     "@mander/model": "*",

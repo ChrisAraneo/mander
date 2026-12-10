@@ -17,7 +17,7 @@ const createTestEnemy = (kind: EnemyKind, isGrounded: boolean): Enemy => ({
   kind,
   position: { x: 64, y: 96 },
   velocity: { x: { current: 0, max: 0 }, y: { current: 0, max: 0 } },
-  timers: { death: null },
+  timers: { death: null, reload: 0 },
   spawn: { x: 64, y: 96 },
   statuses: { isFacingRight: true, isGrounded },
 });
@@ -201,6 +201,67 @@ describe('createEnemyFigureStep', () => {
       'lineTo(1, -6)',
       'stroke()',
     ]);
+  });
+
+  it('should draw the same creature as a hopping enemy when the enemy is fast', () => {
+    const calls = drawRecorded(
+      createEnemyFigureStep(createTestEnemy('FAST', true), PALETTE, false, 0.2),
+    );
+
+    expect(calls).toEqual(
+      drawRecorded(
+        createEnemyFigureStep(
+          createTestEnemy('HOPPING', true),
+          PALETTE,
+          false,
+          0.2,
+        ),
+      ),
+    );
+  });
+
+  it('should draw the same creature as a horned enemy when the enemy shoots', () => {
+    const calls = drawRecorded(
+      createEnemyFigureStep(
+        createTestEnemy('SHOOTER', true),
+        PALETTE,
+        false,
+        0.2,
+      ),
+    );
+
+    expect(calls).toEqual(
+      drawRecorded(
+        createEnemyFigureStep(
+          createTestEnemy('HORNED', true),
+          PALETTE,
+          false,
+          0.2,
+        ),
+      ),
+    );
+  });
+
+  it('should draw the same creature as a hopping enemy when the enemy freezes', () => {
+    const calls = drawRecorded(
+      createEnemyFigureStep(
+        createTestEnemy('FREEZING', true),
+        PALETTE,
+        false,
+        0.2,
+      ),
+    );
+
+    expect(calls).toEqual(
+      drawRecorded(
+        createEnemyFigureStep(
+          createTestEnemy('HOPPING', true),
+          PALETTE,
+          false,
+          0.2,
+        ),
+      ),
+    );
   });
 
   it('should draw the creature with wings when the enemy flies', () => {

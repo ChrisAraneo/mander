@@ -1,12 +1,12 @@
-import { type Tile, chain } from '@mander/model';
+import { type Tile } from '@mander/model';
 import { assign } from 'lodash-es';
+import { pipe } from 'remeda';
 import { formatHslCss } from '../../color/format-hsl-css';
-import { shiftHsl } from '../../color/shift-hsl';
 import type { Hsl } from '../../color/types/hsl';
 import type { MaterialStyle } from '../../types/material-style';
 import type { Palette } from '../../types/palette';
 import { HIGHLIGHT } from '../consts';
-import { getMaterialTint } from '../get-material-tint';
+import { computeMaterialBase } from './compute-material-base';
 import { computeMaterialCap } from './compute-material-cap';
 import { getMaterialJoint } from './get-material-joint';
 
@@ -15,15 +15,13 @@ export const createMaterialStyle = (
   palette: Palette,
   ground: Hsl,
 ): MaterialStyle =>
-  chain(shiftHsl(ground, getMaterialTint(tile)))
-    .thru((base): MaterialStyle =>
-      assign(
-        { base: formatHslCss(base) },
-        computeMaterialCap(tile, palette, base),
-        {
-          joint: getMaterialJoint(tile),
-          highlight: HIGHLIGHT,
-        },
-      ),
-    )
-    .value();
+  pipe(computeMaterialBase(tile, palette, ground), (base): MaterialStyle =>
+    assign(
+      { base: formatHslCss(base) },
+      computeMaterialCap(tile, palette, base),
+      {
+        joint: getMaterialJoint(tile),
+        highlight: HIGHLIGHT,
+      },
+    ),
+  );

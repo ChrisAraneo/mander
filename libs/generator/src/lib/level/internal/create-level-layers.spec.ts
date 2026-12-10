@@ -1,4 +1,5 @@
-import { createRandom } from '@mander/engine';
+import { createRandom } from '@mander/common';
+import type { Season } from '@mander/model';
 import {
   NORMAL_STRUCTURES,
   type Sector,
@@ -12,28 +13,54 @@ import { createLevelLayers } from './create-level-layers';
 
 const RANDOM = createRandom('SEED');
 
+const SPRING: Season = 'SPRING';
+
 const ACROSS: Sector[] = take([...NORMAL_STRUCTURES], 2);
 
 const UPWARD: Sector[] = take([...VERTICAL_STRUCTURES], 2);
 
 describe('createLevelLayers', () => {
-  it('should mark the level horizontal when it is the first of the day', () => {
+  it('should mark the level horizontal when the variant is a normal one', () => {
     expect(
-      createLevelLayers({ levelNumber: 1, structures: [], random: RANDOM })
-        .levelType,
+      createLevelLayers({
+        levelNumber: 1,
+        levelVariant: 'NORMAL',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).levelType,
     ).toBe('HORIZONTAL');
   });
 
-  it('should mark the level vertical when it is the second of the day', () => {
+  it('should mark the level vertical when the variant is a vertical one', () => {
     expect(
-      createLevelLayers({ levelNumber: 2, structures: [], random: RANDOM })
-        .levelType,
+      createLevelLayers({
+        levelNumber: 2,
+        levelVariant: 'VERTICAL',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).levelType,
     ).toBe('VERTICAL');
+  });
+
+  it('should mark the level horizontal when the variant is a hard one', () => {
+    expect(
+      createLevelLayers({
+        levelNumber: 7,
+        levelVariant: 'HARD',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).levelType,
+    ).toBe('HORIZONTAL');
   });
 
   it('should join the structures across in a horizontal level when it lays them out', () => {
     const { tiles, backTiles } = createLevelLayers({
       levelNumber: 1,
+      levelVariant: 'NORMAL',
+      season: SPRING,
       structures: ACROSS,
       random: RANDOM,
     });
@@ -46,6 +73,8 @@ describe('createLevelLayers', () => {
   it('should stack the structures up in a vertical level when it lays them out', () => {
     const { tiles, backTiles } = createLevelLayers({
       levelNumber: 2,
+      levelVariant: 'VERTICAL',
+      season: SPRING,
       structures: UPWARD,
       random: RANDOM,
     });
@@ -58,6 +87,8 @@ describe('createLevelLayers', () => {
   it('should give back two empty layers when there are no structures', () => {
     const { tiles, backTiles } = createLevelLayers({
       levelNumber: 1,
+      levelVariant: 'NORMAL',
+      season: SPRING,
       structures: [],
       random: RANDOM,
     });
@@ -68,22 +99,58 @@ describe('createLevelLayers', () => {
 
   it('should pass the generator on when it lays the structures out', () => {
     expect(
-      createLevelLayers({ levelNumber: 1, structures: [], random: RANDOM })
-        .random,
+      createLevelLayers({
+        levelNumber: 1,
+        levelVariant: 'NORMAL',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).random,
     ).toBe(RANDOM);
   });
 
   it('should pass the level number on when it lays the structures out', () => {
     expect(
-      createLevelLayers({ levelNumber: 3, structures: [], random: RANDOM })
-        .levelNumber,
+      createLevelLayers({
+        levelNumber: 3,
+        levelVariant: 'NORMAL',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).levelNumber,
     ).toBe(3);
+  });
+
+  it('should pass the level variant on when it lays the structures out', () => {
+    expect(
+      createLevelLayers({
+        levelNumber: 3,
+        levelVariant: 'MIRRORED',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).levelVariant,
+    ).toBe('MIRRORED');
+  });
+
+  it('should pass the season on when it lays the structures out', () => {
+    expect(
+      createLevelLayers({
+        levelNumber: 1,
+        levelVariant: 'NORMAL',
+        season: SPRING,
+        structures: [],
+        random: RANDOM,
+      }).season,
+    ).toBe(SPRING);
   });
 
   it('should pass the structures on when it lays them out', () => {
     expect(
       createLevelLayers({
         levelNumber: 1,
+        levelVariant: 'NORMAL',
+        season: SPRING,
         structures: ACROSS,
         random: RANDOM,
       }).structures,

@@ -1,4 +1,4 @@
-import { createRandom } from '@mander/engine';
+import { createRandom } from '@mander/common';
 import {
   isSpikeTile,
   type Tile,
@@ -20,7 +20,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { LEVELS_PER_DAY } from '../consts';
-import { generate } from '../generate';
+import { createWorld } from '../create-world';
 import { removeSpikes } from './remove-spikes';
 
 interface Cell {
@@ -32,7 +32,11 @@ const SEED = 'DAY-1';
 
 const TEETH = 300;
 
-const FIRST_UNTOUCHED_LEVEL = 5;
+const FIRST_UNTOUCHED_LEVEL = 6;
+
+const UNTOUCHED_LEVELS = 3;
+
+const THINNED_LEVELS = 4;
 
 const createToothyFloor = (): Tile[][] => [
   times(TEETH, (): Tile => TILE_SPIKE),
@@ -92,12 +96,13 @@ describe('removeSpikes', () => {
   it('should pull the share the level was promised when it thins one', () => {
     expect(countSpikesLeft(1)).toBe(0);
     expect(countSpikesLeft(2)).toBe(TEETH * 0.2);
-    expect(countSpikesLeft(3)).toBe(TEETH * 0.4);
-    expect(countSpikesLeft(4)).toBe(TEETH * 0.7);
+    expect(countSpikesLeft(3)).toBe(TEETH * 0.35);
+    expect(countSpikesLeft(4)).toBe(TEETH * 0.55);
+    expect(countSpikesLeft(5)).toBe(TEETH * 0.8);
   });
 
-  it('should leave every tooth standing when the level is the fifth or later', () => {
-    times(4, (index) => {
+  it('should leave every tooth standing when the level is the sixth or later', () => {
+    times(UNTOUCHED_LEVELS, (index) => {
       const levelNumber = FIRST_UNTOUCHED_LEVEL + index;
 
       expect(
@@ -109,7 +114,7 @@ describe('removeSpikes', () => {
   });
 
   it('should thin the level the same way when the generator starts from the same seed', () => {
-    times(4, (index) => {
+    times(THINNED_LEVELS, (index) => {
       const levelNumber = index + 1;
 
       expect(
@@ -139,7 +144,7 @@ describe('removeSpikes', () => {
   });
 
   it('should send the level out bare when it is the first of a dealt day', () => {
-    const world = generate(new Date(Date.UTC(2026, 7, 2)));
+    const world = createWorld(new Date(Date.UTC(2026, 7, 2)));
 
     expect(filterSpikes(world.levels[0].tiles)).toEqual([]);
   }, 120000);

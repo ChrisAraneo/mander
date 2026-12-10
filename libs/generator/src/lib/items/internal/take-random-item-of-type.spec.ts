@@ -1,36 +1,32 @@
-import { createRandom } from '@mander/engine';
+import { createRandom } from '@mander/common';
 import { RED_GEM } from '@mander/model';
-import { includes, map, size, times, uniq } from 'lodash-es';
+import { map, size, times, uniq } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
-import { EVERYDAY_POOL_BY_TYPE } from '../../consts';
 import { findChestType } from './find-chest-type';
 import { takeRandomItemOfType } from './take-random-item-of-type';
+import type { ChestPicking } from './types/chest-picking';
 
 const RANDOM_SEED = 'DAY-1';
+
+const SEEDS_TRIED = 30;
+
+const HEART_AND_STAR: ChestPicking = {
+  picked: [],
+  typesLeft: ['HEART', 'STAR'],
+};
 
 describe('takeRandomItemOfType', () => {
   it('should add a card of the type and the rarity when the type holds one', () => {
     const { picked } = takeRandomItemOfType(
-      { picked: [], typesLeft: ['HEART', 'STAR'] },
+      HEART_AND_STAR,
       'HEART',
       'RARE',
       createRandom(RANDOM_SEED),
     );
 
     expect(map(picked, findChestType)).toEqual(['HEART']);
-    expect(map(picked, 'rarity')).toEqual(['RARE']);
-  });
-
-  it('should add any card of the type when the type holds none of the rarity', () => {
-    const { picked } = takeRandomItemOfType(
-      { picked: [], typesLeft: ['HEART'] },
-      'HEART',
-      'EPIC',
-      createRandom(RANDOM_SEED),
-    );
-
-    expect(includes(EVERYDAY_POOL_BY_TYPE.HEART, picked[0])).toBe(true);
+    expect(map(picked, (item) => item.rarity)).toEqual(['RARE']);
   });
 
   it('should add other cards when the generator starts from other seeds', () => {
@@ -38,7 +34,7 @@ describe('takeRandomItemOfType', () => {
       size(
         uniq(
           times(
-            30,
+            SEEDS_TRIED,
             (index) =>
               takeRandomItemOfType(
                 { picked: [], typesLeft: ['GEM'] },
@@ -55,7 +51,7 @@ describe('takeRandomItemOfType', () => {
   it('should take the type out of the types left when it adds the card', () => {
     expect(
       takeRandomItemOfType(
-        { picked: [], typesLeft: ['HEART', 'STAR'] },
+        HEART_AND_STAR,
         'HEART',
         'COMMON',
         createRandom(RANDOM_SEED),
