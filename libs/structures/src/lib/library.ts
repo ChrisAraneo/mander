@@ -52,6 +52,7 @@ import {
   HARD_050,
   HARD_051,
   HARD_052,
+  HARD_053,
 } from './hard';
 import {
   NORMAL_001,
@@ -463,6 +464,7 @@ export const HARD_LIBRARY = Object.freeze({
   HARD_050,
   HARD_051,
   HARD_052,
+  HARD_053,
 });
 
 export const HARD_STRUCTURES: readonly Structure[] = Object.freeze(
