@@ -60,6 +60,10 @@ import {
   HARD_058,
   HARD_059,
   HARD_060,
+  HARD_061,
+  HARD_062,
+  HARD_063,
+  HARD_064,
 } from './hard';
 import {
   NORMAL_001,
@@ -362,6 +366,7 @@ import {
   NORMAL_298,
   NORMAL_299,
   NORMAL_300,
+  NORMAL_301,
 } from './normal';
 import type { Structure } from './types/structure';
 import type { VerticalStructure } from './types/vertical-structure';
@@ -479,6 +484,10 @@ export const HARD_LIBRARY = Object.freeze({
   HARD_058,
   HARD_059,
   HARD_060,
+  HARD_061,
+  HARD_062,
+  HARD_063,
+  HARD_064,
 });
 
 export const HARD_STRUCTURES: readonly Structure[] = Object.freeze(
@@ -786,6 +795,7 @@ export const NORMAL_LIBRARY = Object.freeze({
   NORMAL_298,
   NORMAL_299,
   NORMAL_300,
+  NORMAL_301,
 });
 
 export const NORMAL_STRUCTURES: readonly Structure[] = Object.freeze(
